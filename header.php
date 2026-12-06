@@ -1,4 +1,4 @@
-
+<?php if (session_status() === PHP_SESSION_NONE) { session_start(); } ?>
 <!DOCTYPE html>
 <html lang="kk">
 <head>
@@ -22,8 +22,15 @@
         <a href="index.php#about">Жүйе туралы</a>
         <a href="index.php#services">Қызметтер</a>
         <a href="index.php#contact">Байланыс</a>
+        <?php if (($_SESSION['role'] ?? '') === 'admin'): ?>
+    <a href="admin.php">Админ</a>
+<?php endif; ?>
     </nav>
 
+    <?php if (!empty($_SESSION['user_id'])): ?>
+    <a href="logout.php" class="login-btn">👤 <?= htmlspecialchars($_SESSION['user_name']) ?> · Шығу</a>
+<?php else: ?>
     <a href="login.php" class="login-btn">♙ Кіру</a>
+<?php endif; ?>
 
 </header>
