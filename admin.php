@@ -4,11 +4,21 @@ if (session_status() === PHP_SESSION_NONE) {
 }
 include 'db.php';
 
-// ---------- (ҚОСЫМША) Тек админге рұқсат ----------
-// login.php ішіндегі сессия атауы дәл сәйкес болғанда ғана қосыңыз:
-// if (($_SESSION['role'] ?? '') !== 'admin') { header('Location: login.php'); exit; }
+if (empty($_SESSION['user_id'])) {
+    header('Location: login.php');
+    exit;
+}
 
-// ---------- Қауіпсіздік көмекшілері ----------
+$stmtRole = $pdo->prepare("SELECT role FROM users WHERE id = ? LIMIT 1");
+$stmtRole->execute([(int)$_SESSION['user_id']]);
+$dbRole = $stmtRole->fetchColumn();
+
+if ($dbRole !== 'admin') {
+    $_SESSION['role'] = $dbRole ?: 'user';
+    header('Location: index.php');
+    exit;
+}
+$_SESSION['role'] = 'admin';
 function e($s) {                       // XSS-тан қорғау
     return htmlspecialchars((string)$s, ENT_QUOTES, 'UTF-8');
 }

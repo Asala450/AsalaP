@@ -1,4 +1,9 @@
 <?php
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
+if (($_SESSION['role'] ?? '') !== 'admin') {
+    header('Location: login.php');
+    exit;
+}
 include 'db.php';
 
 $id = isset($_GET['id']) ? (int)$_GET['id'] : null;
